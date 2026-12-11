@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>피기피기 - 귀여운 AI 돼지 음식 추천 에이전트 🐽✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Gaegu, Noto Sans KR) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            pink: '#FF94B9',
+                            lightPink: '#FFF0F5',
+                            pigPink: '#FFB6C1',
+                            yellow: '#FFD966',
+                            cream: '#FFF9E6',
+                            orange: '#FF9E54',
+                            mint: '#A8E6CF',
+                            purple: '#D4A5FF',
+                            dark: '#4A3E3D'
+                        }
+                    },
+                    fontFamily: {
+                        gaegu: ['Gaegu', 'cursive'],
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'cute': '0 8px 0px 0px rgba(74, 62, 61, 0.15)',
+                        'cute-hover': '0 12px 0px 0px rgba(74, 62, 61, 0.18)',
+                        'cute-press': '0 2px 0px 0px rgba(74, 62, 61, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FFF0F5;
+            background-image: radial-gradient(#FF94B9 0.75px, transparent 0.75px), radial-gradient(#FF94B9 0.75px, #FFF0F5 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+
+        .cute-font {
+            font-family: 'Gaegu', cursive;
+        }
+
+        /* Gentle Oink Bounce Animation */
+        @keyframes gentle-bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.05); }
+        }
+        .animate-gentle-bounce {
+            animation: gentle-bounce 2s infinite ease-in-out;
+        }
+
+        /* Wiggle Animation */
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .animate-wiggle {
+            animation: wiggle 1.2s infinite ease-in-out;
+        }
+
+        /* Snout Pulse */
+        @keyframes oink-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+        .animate-snout {
+            animation: oink-pulse 1.5s infinite ease-in-out;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF0F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FF94B9;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-brand-dark flex flex-col justify-between pb-10">
+
+    <!-- Header / Navigation -->
+    <header class="w-full max-w-4xl mx-auto pt-6 px-4">
+        <div class="bg-white/90 backdrop-blur-md rounded-3xl p-4 shadow-cute border-4 border-brand-dark flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="resetApp()">
+                <div class="w-14 h-14 bg-brand-pigPink rounded-2xl border-3 border-brand-dark flex items-center justify-center text-3xl animate-gentle-bounce shadow-sm">
+                    🐷
+                </div>
+                <div>
+                    <h1 class="cute-font text-3xl font-bold text-brand-pink tracking-wider leading-none flex items-center gap-1">
+                        꿀꿀 피기피기 <span class="text-xl">🐽</span>
+                    </h1>
+                    <p class="text-xs text-gray-500 font-medium">먹보 돼지의 맛있는 실사 음식 탐방</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="openHistoryModal()" class="bg-brand-cream hover:bg-brand-yellow text-brand-dark px-3.5 py-2.5 rounded-2xl border-2 border-brand-dark font-bold text-xs transition duration-200 flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-bookmark text-brand-orange"></i>
+                    <span>보관함</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="w-full max-w-4xl mx-auto px-4 mt-6 flex-grow">
+
+        <!-- STEP 1: Preference Selector Panel -->
+        <section id="preferenceSection" class="bg-white rounded-3xl p-6 shadow-cute border-4 border-brand-dark transition-all duration-300">
+            <div class="text-center mb-6">
+                <span class="bg-brand-pink text-white font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wider">Piggy's Menu</span>
+                <h2 class="cute-font text-3xl text-brand-dark font-bold mt-1">오늘 어떤 맛난 걸 먹을거냐꿀? 🐽😋</h2>
+                <p class="text-sm text-gray-500">조건을 선택하면 피기가 실제 사진과 함께 꿀조합을 알려준다꿀!</p>
+            </div>
+
+            <form id="recommendForm" onsubmit="handleFormSubmit(event)" class="space-y-6">
+                <!-- 1. 식사 시간대 -->
+                <div>
+                    <label class="block text-sm font-bold text-brand-dark mb-2 flex items-center space-x-2">
+                        <i class="fa-regular fa-clock text-brand-orange"></i>
+                        <span>언제 드시나요?</span>
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="timeSlotGroup">
+                        <button type="button" data-value="아침" onclick="selectChip(this, 'timeSlot')" class="chip-btn border-2 border-brand-dark rounded-2xl p-3 text-center bg-gray-50 font-medium hover:bg-brand-lightPink transition-all flex flex-col items-center">
+                            <span class="text-2xl mb-1">🌅</span>
+                            <span class="text-sm">상쾌한 아침</span>
+                        </button>
+                        <button type="button" data-value="점심" onclick="selectChip(this, 'timeSlot')" class="chip-btn border-2 border-brand-dark rounded-2xl p-3 text-center bg-brand-yellow font-bold active shadow-sm flex flex-col items-center">
+                            <span class="text-2xl mb-1">☀️</span>
+                            <span class="text-sm">든든한 점심</span>
+                        </button>
+                        <button type="button" data-value="저녁" onclick="selectChip(this, 'timeSlot')" class="chip-btn border-2 border-brand-dark rounded-2xl p-3 text-center bg-gray-50 font-medium hover:bg-brand-lightPink transition-all flex flex-col items-center">
+                            <span class="text-2xl mb-1">🌙</span>
+                            <span class="text-sm">즐거운 저녁</span>
+                        </button>
+                        <button type="button" data-value="야식" onclick="selectChip(this, 'timeSlot')" class="chip-btn border-2 border-brand-dark rounded-2xl p-3 text-center bg-gray-50 font-medium hover:bg-brand-lightPink transition-all flex flex-col items-center">
+                            <span class="text-2xl mb-1">🦉</span>
+                            <span class="text-sm">출출한 야식</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. 음식 카테고리 -->
+                <div>
+                    <label class="block text-sm font-bold text-brand-dark mb-2 flex items-center space-x-2">
+                        <i class="fa-solid fa-utensils text-brand-pink"></i>
+                        <span>어떤 스타일이 당기시나요?</span>
+                    </label>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="categoryGroup">
+                        <button type="button" data-value="무관" onclick="selectChip(this, 'category')" class="chip-btn border-2 border-brand-dark rounded-2xl py-2 px-1 text-center bg-brand-pink text-white font-bold active flex flex-col items-center">
+                            <span class="text-xl">🎲</span>
+                            <span class="text-xs mt-1">아무거나</span>
+                        </button>
+                        <button type="button" data-value="한식" onclick="selectChip(this, 'category')" class="chip-btn border-2 border-brand-dark rounded-2xl py-2 px-1 text-center bg-gray-50 font-medium hover:bg-brand-lightPink flex flex-col items-center">
+                            <span class="text-xl">🍚</span>
+                            <span class="text-xs mt-1">한식</span>
+                        </button>
+                        <button type="button" data-value="일식" onclick="selectChip(this, 'category')" class="chip-btn border-2 border-brand-dark rounded-2xl py-2 px-1 text-center bg-gray-50 font-medium hover:bg-brand-lightPink flex flex-col items-center">
+                            <span class="text-xl">🍣</span>
+                            <span class="text-xs mt-1">일식</span>
+                        </button>
+                        <button type="button" data-value="중식" onclick="selectChip(this, 'category')" class="chip-btn border-2 border-brand-dark rounded-2xl py-2 px-1 text-center bg-gray-50 font-medium hover:bg-brand-lightPink flex flex-col items-center">
+                            <span class="text-xl">🥟</span>
+                            <span class="text-xs mt-1">중식</span>
+                        </button>
+                        <button type="button" data-value="양식" onclick="selectChip(this, 'category')" class="chip-btn border-2 border-brand-dark rounded-2xl py-2 px-1 text-center bg-gray-50 font-medium hover:bg-brand-lightPink flex flex-col items-center">
+                            <span class="text-xl">🍝</span>
+                            <span class="text-xs mt-1">양식</span>
+                        </button>
+                        <button type="button" data-value="분식/디저트" onclick="selectChip(this, 'category')" class="chip-btn border-2 border-brand-dark rounded-2xl py-2 px-1 text-center bg-gray-50 font-medium hover:bg-brand-lightPink flex flex-col items-center">
+                            <span class="text-xl">🍰</span>
+                            <span class="text-xs mt-1">분식/디저트</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. 현재 상황/기분 -->
+                <div>
+                    <label class="block text-sm font-bold text-brand-dark mb-2 flex items-center space-x-2">
+                        <i class="fa-solid fa-face-smile text-brand-purple"></i>
+                        <span>오늘의 기분이나 원하는 테마는?</span>
+                    </label>
+                    <div class="flex flex-wrap gap-2" id="moodGroup">
+                        <button type="button" data-value="다이어트/가볍게" onclick="toggleMultiChip(this)" class="multi-chip border-2 border-brand-dark rounded-full px-4 py-1.5 text-xs bg-gray-50 font-medium hover:bg-brand-cream">
+                            🥗 다이어트/가볍게
+                        </button>
+                        <button type="button" data-value="해장필요" onclick="toggleMultiChip(this)" class="multi-chip border-2 border-brand-dark rounded-full px-4 py-1.5 text-xs bg-gray-50 font-medium hover:bg-brand-cream">
+                            🍲 시원한 해장
+                        </button>
+                        <button type="button" data-value="매콤달콤스트레스해소" onclick="toggleMultiChip(this)" class="multi-chip border-2 border-brand-dark rounded-full px-4 py-1.5 text-xs bg-gray-50 font-medium hover:bg-brand-cream">
+                            🔥 스트레스 팍팍! 매운맛
+                        </button>
+                        <button type="button" data-value="혼밥" onclick="toggleMultiChip(this)" class="multi-chip border-2 border-brand-dark rounded-full px-4 py-1.5 text-xs bg-gray-50 font-medium hover:bg-brand-cream">
+                            🎧 편안한 혼밥
+                        </button>
+                        <button type="button" data-value="특별한날/데이트" onclick="toggleMultiChip(this)" class="multi-chip border-2 border-brand-dark rounded-full px-4 py-1.5 text-xs bg-gray-50 font-medium hover:bg-brand-cream">
+                            ✨ 분위기 있게
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. 추가 요구사항 입력 (선택) -->
+                <div>
+                    <label for="extraNotes" class="block text-sm font-bold text-brand-dark mb-1 flex items-center space-x-2">
+                        <i class="fa-solid fa-pen text-brand-orange"></i>
+                        <span>세부 요청사항 (선택)</span>
+                    </label>
+                    <input type="text" id="extraNotes" placeholder="예: 국물 요리가 당겨요, 오이 빼주세요, 고기 가득" 
+                        class="w-full px-4 py-3 border-2 border-brand-dark rounded-2xl focus:outline-none focus:ring-4 focus:ring-brand-pink/30 text-sm bg-gray-50">
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full bg-brand-pink hover:bg-pink-500 text-white font-bold text-xl py-4 rounded-2xl border-4 border-brand-dark shadow-cute hover:shadow-cute-hover active:shadow-cute-press transition-all flex items-center justify-center space-x-2 cursor-pointer">
+                    <span>🐽 피기야! 오늘 맛집 메뉴 뽑아줘! 🐽</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- LOADING STATE -->
+        <section id="loadingSection" class="hidden bg-white rounded-3xl p-10 shadow-cute border-4 border-brand-dark text-center my-8">
+            <div class="relative w-36 h-36 mx-auto mb-6">
+                <!-- Cute Bouncing Pig Mascot -->
+                <div class="w-32 h-32 bg-brand-pigPink rounded-full border-4 border-brand-dark mx-auto flex items-center justify-center text-6xl animate-bounce shadow-md">
+                    🐷
+                </div>
+                <div class="absolute -top-2 -right-2 animate-snout text-4xl">🐽</div>
+                <div class="absolute bottom-0 left-0 animate-wiggle text-3xl">🍕</div>
+            </div>
+            <h3 class="cute-font text-3xl font-bold text-brand-dark mb-2">돼지 피기가 킁킁 맛집 탐색 중...</h3>
+            <p id="loadingText" class="text-brand-pink font-bold text-sm animate-pulse">음식 매칭을 시작한다꿀!</p>
+            <div class="w-64 bg-gray-200 h-4 rounded-full mx-auto mt-5 overflow-hidden border-2 border-brand-dark relative">
+                <div id="loadingProgressBar" class="bg-brand-pink h-full transition-all duration-500 ease-out w-0 flex items-center justify-end pr-1">
+                    <span class="text-[9px] text-white font-black leading-none animate-pulse">🐽</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: Recommendation Result Panel -->
+        <section id="resultSection" class="hidden space-y-6 transition-all duration-500">
+            <!-- Recommendation Header Card -->
+            <div class="bg-white rounded-3xl p-6 shadow-cute border-4 border-brand-dark relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 text-9xl opacity-10 pointer-events-none">🐷</div>
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <!-- Real Food Photo Container -->
+                    <div class="relative w-full md:w-1/2 aspect-square max-w-[320px] bg-brand-cream rounded-2xl border-4 border-brand-dark overflow-hidden flex-shrink-0 flex items-center justify-center shadow-md">
+                        <img id="foodImage" src="" alt="음식 사진" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" onerror="handleImageError(this)">
+                        
+                        <!-- AI Generated / Real Photo Badge -->
+                        <span id="photoBadge" class="absolute bottom-3 right-3 bg-black/70 backdrop-blur-sm text-white font-bold text-[10px] px-2.5 py-1 rounded-full border border-white/40 flex items-center space-x-1">
+                            <i class="fa-solid fa-wand-magic-sparkles text-yellow-300"></i>
+                            <span id="photoBadgeText">Piggy AI Photo</span>
+                        </span>
+
+                        <span id="foodCategoryTag" class="absolute top-3 left-3 bg-brand-dark text-white font-bold text-xs px-3 py-1.5 rounded-full border border-white">
+                            카테고리
+                        </span>
+                    </div>
+
+                    <!-- Food Main Details -->
+                    <div class="flex-grow space-y-3 text-center md:text-left">
+                        <div class="inline-block bg-brand-yellow px-3.5 py-1 rounded-full border-2 border-brand-dark text-xs font-bold text-brand-dark">
+                            🐷 피기 피기 원픽 추천 메뉴!
+                        </div>
+                        <h2 id="foodName" class="cute-font text-4xl font-bold text-brand-pink leading-tight">음식 이름</h2>
+                        
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
+                            <!-- Calorie Pill -->
+                            <div class="bg-brand-lightPink border-2 border-brand-dark px-3 py-1.5 rounded-2xl flex items-center space-x-1.5">
+                                <i class="fa-solid fa-fire text-brand-pink"></i>
+                                <span class="text-xs font-bold">약 <span id="foodCalories" class="text-brand-pink font-extrabold text-sm">0</span> kcal</span>
+                            </div>
+                            <!-- Time Tag -->
+                            <div class="bg-brand-cream border-2 border-brand-dark px-3 py-1.5 rounded-2xl flex items-center space-x-1.5">
+                                <i class="fa-regular fa-clock text-brand-orange"></i>
+                                <span id="recommendedTime" class="text-xs font-bold">추천 시간대</span>
+                            </div>
+                        </div>
+
+                        <!-- Piggy Agent Note -->
+                        <div class="bg-brand-lightPink/70 border-2 border-dashed border-brand-pink rounded-2xl p-3.5 text-xs text-brand-dark leading-relaxed">
+                            <p class="font-bold mb-1 flex items-center text-brand-pink">
+                                <span class="mr-1 text-base">🐽</span> 피기의 꿀꿀 한마디:
+                            </p>
+                            <p id="recommendReason" class="text-gray-700 font-medium">이유 내용...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Best Combination & Nutritional Info Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Best Pairing Card -->
+                <div class="bg-white rounded-3xl p-5 shadow-cute border-4 border-brand-dark flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-3">
+                            <div class="w-8 h-8 bg-brand-pink text-white rounded-xl flex items-center justify-center font-bold text-sm border-2 border-brand-dark">
+                                🤝
+                            </div>
+                            <h3 class="cute-font text-2xl font-bold text-brand-dark">같이 먹으면 꿀맛 조합!</h3>
+                        </div>
+                        <div id="pairingList" class="space-y-2">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t-2 border-dashed border-gray-200">
+                        <p class="text-xs text-gray-500 font-medium">🐽 피기 팁: 세트로 먹으면 2배 더 행복해진다꿀!</p>
+                    </div>
+                </div>
+
+                <!-- Tips & Nutrition Card -->
+                <div class="bg-white rounded-3xl p-5 shadow-cute border-4 border-brand-dark flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-3">
+                            <div class="w-8 h-8 bg-brand-purple text-white rounded-xl flex items-center justify-center font-bold text-sm border-2 border-brand-dark">
+                                💡
+                            </div>
+                            <h3 class="cute-font text-2xl font-bold text-brand-dark">맛있게 먹는 피기 꿀팁</h3>
+                        </div>
+                        <ul id="tipList" class="space-y-2 text-xs text-brand-dark">
+                            <!-- Populated dynamically -->
+                        </ul>
+                    </div>
+                    <div class="mt-4 pt-3 border-t-2 border-dashed border-gray-200">
+                        <p class="text-xs text-gray-500 font-medium">🌱 건강하고 맛있는 행복한 한 끼 식사!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button onclick="rerollRecommendation()" class="flex-1 bg-white hover:bg-brand-cream text-brand-dark font-bold py-3.5 px-4 rounded-2xl border-4 border-brand-dark shadow-cute hover:shadow-cute-hover transition-all flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-rotate-right text-brand-orange"></i>
+                    <span>다른 음식 추천받기 🐽</span>
+                </button>
+                <button onclick="saveCurrentRecommendation()" class="flex-1 bg-brand-pink hover:bg-pink-500 text-white font-bold py-3.5 px-4 rounded-2xl border-4 border-brand-dark shadow-cute hover:shadow-cute-hover transition-all flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-heart"></i>
+                    <span>이 꿀조합 보관하기! (찜)</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-4xl mx-auto px-4 mt-12 text-center">
+        <p class="cute-font text-xl text-brand-dark font-bold">피기피기와 함께 매일매일 맛있는 하루 되세요! 🐷💖</p>
+        <p class="text-xs text-gray-400 mt-1">Powered by Gemini 3 Flash & Unsplash Real Food Photo Engine</p>
+    </footer>
+
+    <!-- History / Saved Items Modal -->
+    <div id="historyModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-brand-dark w-full max-w-md p-6 shadow-2xl relative max-h-[80vh] flex flex-col">
+            <button onclick="closeHistoryModal()" class="absolute top-4 right-4 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full border-2 border-brand-dark flex items-center justify-center font-bold">
+                ✕
+            </button>
+            <div class="flex items-center space-x-2 mb-4">
+                <span class="text-2xl">🐽</span>
+                <h3 class="cute-font text-3xl font-bold text-brand-dark">피기가 저장한 꿀조합 목록</h3>
+            </div>
+            
+            <div id="historyContainer" class="flex-grow overflow-y-auto space-y-3 pr-1">
+                <!-- Dynamic History Content -->
+            </div>
+
+            <div class="mt-4 pt-3 border-t-2 border-gray-100 flex justify-between items-center">
+                <button onclick="clearHistory()" class="text-xs text-red-500 hover:underline font-bold">전체 삭제</button>
+                <button onclick="closeHistoryModal()" class="bg-brand-yellow text-brand-dark text-xs font-bold px-4 py-2 rounded-xl border-2 border-brand-dark">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-brand-dark text-white text-xs font-bold px-5 py-3 rounded-full border-2 border-white shadow-lg transition-opacity duration-300 opacity-0 pointer-events-none flex items-center space-x-2">
+        <span id="toastIcon">🐽</span>
+        <span id="toastMessage">알림 메시지</span>
+    </div>
+
+    <!-- App Logic Script -->
+    <script>
+        // State Management
+        const state = {
+            timeSlot: '점심',
+            category: '무관',
+            moods: [],
+            extraNotes: '',
+            currentData: null,
+            savedRecommendations: JSON.parse(localStorage.getItem('piggy_saved') || '[]')
+        };
+
+        // ... existing selection helpers & toast functions ...
+        function selectChip(button, key) {
+            const parent = button.parentElement;
+            parent.querySelectorAll('.chip-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-yellow', 'bg-brand-pink', 'text-white', 'font-bold', 'shadow-sm', 'active');
+                btn.classList.add('bg-gray-50', 'font-medium');
+            });
+
+            button.classList.remove('bg-gray-50', 'font-medium');
+            button.classList.add('bg-brand-yellow', 'font-bold', 'shadow-sm', 'active');
+            
+            state[key] = button.getAttribute('data-value');
+        }
+
+        function toggleMultiChip(button) {
+            const val = button.getAttribute('data-value');
+            if (state.moods.includes(val)) {
+                state.moods = state.moods.filter(m => m !== val);
+                button.classList.remove('bg-brand-purple', 'text-white', 'font-bold');
+                button.classList.add('bg-gray-50', 'font-medium');
+            } else {
+                state.moods.push(val);
+                button.classList.remove('bg-gray-50', 'font-medium');
+                button.classList.add('bg-brand-purple', 'text-white', 'font-bold');
+            }
+        }
+
+        function showToast(msg, icon = '🐽') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = msg;
+            document.getElementById('toastIcon').innerText = icon;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function resetApp() {
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('loadingSection').classList.add('hidden');
+            document.getElementById('preferenceSection').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Main Submit Handler
+        async function handleFormSubmit(e) {
+            if(e) e.preventDefault();
+            state.extraNotes = document.getElementById('extraNotes').value;
+
+            // Show Loading & Reset Progress
+            document.getElementById('preferenceSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('loadingSection').classList.remove('hidden');
+
+            const progressBar = document.getElementById('loadingProgressBar');
+            const loadingText = document.getElementById('loadingText');
+            
+            // Step 0: Start Progress (5%)
+            progressBar.style.width = '5%';
+            loadingText.innerText = "돼지 피기가 킁킁! 너의 입맛을 분석 중이다꿀...";
+
+            try {
+                // Step 1: Call Gemini Flash for Menu Recommendation (Progress to 30%)
+                progressBar.style.width = '20%';
+                const recommendation = await fetchFoodRecommendation(state);
+                state.currentData = recommendation;
+
+                progressBar.style.width = '45%';
+                loadingText.innerText = "비밀의 꿀맛 메뉴 결정 완료! 맛있게 요리해서 그리는 중이다꿀... 🎨";
+
+                // Step 2: Generate exact AI image for the food using Gemini 3.1 Flash Image (Progress to 85%)
+                let foodImageUrl = await generateAiFoodImage(recommendation.imagePrompt || recommendation.foodName);
+                
+                // Fallback to precise source if AI image fails
+                if(!foodImageUrl) {
+                    foodImageUrl = getFallbackFoodImage(recommendation.englishSearchKeyword, recommendation.foodName);
+                }
+                
+                state.currentData.imageUrl = foodImageUrl;
+                progressBar.style.width = '85%';
+                loadingText.innerText = "두근두근! 곧 피기 원픽 메뉴가 공개된다꿀! 🐽✨";
+
+                // Render Details
+                renderTextDetails(recommendation, foodImageUrl);
+
+                // Step 3: Complete Progress (100%)
+                progressBar.style.width = '100%';
+
+                // Short delay to show 100% full progress bar smooth completion
+                setTimeout(() => {
+                    document.getElementById('loadingSection').classList.add('hidden');
+                    document.getElementById('resultSection').classList.remove('hidden');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                    // Trigger Piggy Celebration Confetti!
+                    confetti({
+                        particleCount: 90,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#FF94B9', '#FFD966', '#FF9E54', '#D4A5FF']
+                    });
+                }, 400);
+
+            } catch (err) {
+                console.error("오류 발생:", err);
+                alert("추천을 불러오는 도중 오류가 발생했습니다. 다시 시도해주세요!");
+                resetApp();
+            }
+        }
+
+        // Fetch Food Details using Gemini 3 Flash
+        async function fetchFoodRecommendation(userPrefs) {
+            const systemPrompt = `
+                당신은 귀여운 돼지 에이전트 캐릭터 '피기피기(Piggy)'입니다. 말투는 항상 말끝에 '~다꿀!', '~해라꿀!', '~이다꿀!' 또는 '~꿀!'을 붙이는 매우 귀엽고 통통 튀는 말투를 사용합니다.
+                사용자의 요청(식사 시간대, 카테고리, 분위기/기분, 세부 요구사항)을 반영하여 딱 하나의 맛있는 음식 메뉴를 추천해주세요.
+                
+                중요: AI 이미지 생성을 위해 메뉴의 아주 구체적이고 맛깔스러운 이미지 생성 프롬프트(영문)를 'imagePrompt'에 적어주세요.
+                예를 들어 로제 떡볶이라면: "A professional appetizing food photo of Korean Rose Tteokbokki, chewy rice cakes and fish cakes covered in creamy spicy pink rose sauce, served in a clean bowl, highly detailed close up"
+
+                반드시 아래 JSON 형태 그대로 응답해야 합니다:
+                {
+                    "foodName": "음식 이름 (예: 로제 떡볶이)",
+                    "englishSearchKeyword": "Unsplash 검색용 영어 키워드 (예: tteokbokki spicy rice cake)",
+                    "imagePrompt": "고화질 음식 AI 생성을 위한 상세 영문 프롬프트",
+                    "category": "카테고리 (예: 분식)",
+                    "calories": 750 (숫자만, 대략적인 칼로리),
+                    "recommendedTime": "추천 시간대 (예: 출출한 야식)",
+                    "reason": "피기피기 특유의 귀여운 돼지 말투(~다꿀! ~라꿀!)로 작성된 추천 이유 2~3문장",
+                    "pairings": [
+                        {"name": "조합 메뉴1", "reason": "함께 먹으면 좋은 이유 짧게 (~꿀!)"},
+                        {"name": "조합 음료/디저트2", "reason": "어울리는 이유 (~꿀!)"}
+                    ],
+                    "tips": [
+                        "더 맛있게 즐길 수 있는 꿀팁 1",
+                        "영양 조율이나 맛집 팁 2"
+                    ]
+                }
+            `;
+
+            const userQuery = `
+                - 시간대: ${userPrefs.timeSlot}
+                - 스타일/카테고리: ${userPrefs.category}
+                - 분위기/요구: ${userPrefs.moods.join(', ') || '없음'}
+                - 추가 노트: ${userPrefs.extraNotes || '없음'}
+                
+                위 조건에 맞는 최고의 맛있는 음식 하나를 피기 말투로 추천해줘!
+            `;
+
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json"
+                }
+            };
+
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch recommendation");
+            }
+
+            const result = await response.json();
+            const rawJson = result.candidates[0].content.parts[0].text;
+            return JSON.parse(rawJson);
+        }
+
+        // Generate Exact Food Image using Gemini 3.1 Flash Image
+        async function generateAiFoodImage(promptText) {
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{
+                        parts: [{ text: `High quality studio food photography of ${promptText}. Appetizing, well lit, mouth-watering, clean presentation.` }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ['IMAGE'],
+                        imageConfig: { aspectRatio: "1:1" }
+                    }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if(!response.ok) return null;
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                if (part && part.inlineData && part.inlineData.data) {
+                    return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+                }
+                return null;
+            } catch(e) {
+                console.warn("AI Image Generation failed, fallback to stock image:", e);
+                return null;
+            }
+        }
+
+        // Fallback Stock Image URL generator
+        function getFallbackFoodImage(keyword, foodName) {
+            const query = encodeURIComponent(keyword || foodName || 'food');
+            return `https://source.unsplash.com/600x600/?${query},food`;
+        }
+
+        // Image Fallback Handler for broken links
+        function handleImageError(img) {
+            img.onerror = null;
+            img.src = 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80';
+        }
+
+        // Render Recommendation Details
+        function renderTextDetails(data, imageUrl) {
+            document.getElementById('foodName').innerText = data.foodName;
+            document.getElementById('foodCategoryTag').innerText = data.category || '음식';
+            document.getElementById('foodCalories').innerText = data.calories || '???';
+            document.getElementById('recommendedTime').innerText = data.recommendedTime || state.timeSlot;
+            document.getElementById('recommendReason').innerText = data.reason;
+
+            // Image Source Setting
+            const imgEl = document.getElementById('foodImage');
+            imgEl.src = imageUrl;
+
+            // Render Pairings
+            const pairingContainer = document.getElementById('pairingList');
+            pairingContainer.innerHTML = '';
+            (data.pairings || []).forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'bg-brand-cream border-2 border-brand-dark p-2.5 rounded-2xl flex items-center justify-between text-xs';
+                item.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <span class="text-base">🐽</span>
+                        <span class="font-bold text-brand-dark">${p.name}</span>
+                    </div>
+                    <span class="text-gray-600 font-medium">${p.reason}</span>
+                `;
+                pairingContainer.appendChild(item);
+            });
+
+            // Render Tips
+            const tipContainer = document.getElementById('tipList');
+            tipContainer.innerHTML = '';
+            (data.tips || []).forEach((tip, idx) => {
+                const item = document.createElement('li');
+                item.className = 'flex items-start space-x-2 bg-gray-50 p-2.5 rounded-2xl border border-gray-200';
+                item.innerHTML = `
+                    <span class="font-bold text-brand-pink min-w-[18px]">0${idx+1}.</span>
+                    <span class="text-gray-700 font-medium">${tip}</span>
+                `;
+                tipContainer.appendChild(item);
+            });
+        }
+
+        // ... existing history & save functions ...
+        function rerollRecommendation() {
+            handleFormSubmit(null);
+        }
+
+        function saveCurrentRecommendation() {
+            if (!state.currentData) return;
+
+            const isAlreadySaved = state.savedRecommendations.some(item => item.foodName === state.currentData.foodName);
+            if (isAlreadySaved) {
+                showToast("이미 피기의 보관함에 들어있는 메뉴다꿀!", "💖");
+                return;
+            }
+
+            state.savedRecommendations.unshift({
+                ...state.currentData,
+                savedAt: new Date().toLocaleDateString()
+            });
+
+            localStorage.setItem('piggy_saved', JSON.stringify(state.savedRecommendations));
+            showToast("보관함에 저장완료했다꿀!", "🐽");
+        }
+
+        function openHistoryModal() {
+            renderHistoryItems();
+            document.getElementById('historyModal').classList.remove('hidden');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.add('hidden');
+        }
+
+        function renderHistoryItems() {
+            const container = document.getElementById('historyContainer');
+            container.innerHTML = '';
+
+            if (state.savedRecommendations.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-gray-400">
+                        <p class="text-5xl mb-2">🐽</p>
+                        <p class="text-xs font-medium">아직 저장한 꿀조합이 없다꿀!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            state.savedRecommendations.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-brand-cream/60 border-2 border-brand-dark p-3 rounded-2xl flex items-center justify-between shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <img src="${item.imageUrl}" class="w-12 h-12 rounded-xl border-2 border-brand-dark object-cover" alt="food" onerror="handleImageError(this)">
+                        <div>
+                            <h4 class="font-bold text-sm text-brand-dark">${item.foodName}</h4>
+                            <p class="text-[10px] text-gray-500">${item.calories} kcal • ${item.savedAt}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteHistoryItem(${index})" class="text-gray-400 hover:text-red-500 p-2">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteHistoryItem(index) {
+            state.savedRecommendations.splice(index, 1);
+            localStorage.setItem('piggy_saved', JSON.stringify(state.savedRecommendations));
+            renderHistoryItems();
+            showToast("삭제되었다꿀!", "🗑️");
+        }
+
+        function clearHistory() {
+            if (confirm("피기의 찜한 목록을 모두 비울까꿀?")) {
+                state.savedRecommendations = [];
+                localStorage.setItem('piggy_saved', '[]');
+                renderHistoryItems();
+                showToast("보관함이 비워졌다꿀!", "🧹");
+            }
+        }
+    </script>
+</body>
+</html>
